@@ -21,6 +21,8 @@ The focus is correctness, clarity, and clean structure rather than completeness 
 
 ## How to Run
 
+Important: Make sure your System has node installed (version >= 22.21.1).
+
 ### Install
 npm install
 
@@ -33,6 +35,8 @@ http://localhost:3000
 ### Build & Start
 npm run build
 npm start
+
+http://localhost:3000
 
 ## Endpoints
 Please Check test-routes.txt.

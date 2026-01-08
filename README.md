@@ -37,3 +37,27 @@ npm start
 ## Endpoints
 Please Check test-routes.txt.
 
+
+## Rules:
+
+1. Fails if POS is missing
+2. Fails if Invoice is missing
+3. Succeeds only when both exist
+4. Applies a fixed 2% discount
+5. Records a ledger entry
+
+## Assumptions
+
+1. Invoice amount is provided at PO creation time for simplicity.
+2. Funding approval is immediate (no async approval workflow).
+3. Monetary values are stored as integer cents to avoid floating-point issues.
+4. Data is stored in memory and resets on server restart.
+5. Authentication and persistence are intentionally omitted per assessment instructions.
+
+## Notes
+
+The code is structured using clear separation of concerns:
+1. Controllers handle HTTP
+2. Services contain business logic
+3. Repositories abstract storage
+4. Domain models define core entities

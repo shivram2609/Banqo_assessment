@@ -1,0 +1,131 @@
+Here is the official test flow, exactly as expected by your API.
+
+1. Health Check
+Route
+    GET http://localhost:3000/health
+
+Response
+    {
+        "ok": true
+    }
+
+
+
+2. Create Purchase Order (creates Transaction)
+Route
+    POST http://localhost:3000/purchase-orders
+
+Headers
+    Content-Type: application/json
+
+Body (JSON)
+    {
+        "poNumber": "PO-1001",
+        "supplierId": "SUP-777",
+        "invoiceAmountCents": 100000
+    }
+
+Successful Response (201)
+    {
+        "purchaseOrder": {
+            "id": "po_xxx",
+            "poNumber": "PO-1001",
+            "supplierId": "SUP-777",
+            "status": "ISSUED",
+            "createdAt": "2026-01-08T..."
+        },
+        "transaction": {
+            "id": "tx_xxx",
+            "purchaseOrderId": "po_xxx",
+            "invoiceAmountCents": 100000,
+            "documents": [],
+            "fundingEligibility": {
+                "hasInvoice": false,
+                "hasPOS": false,
+                "isEligible": false
+                },
+            "createdAt": "2026-01-08T..."
+        }
+    }
+
+
+
+
+IMPORTANT
+Copy the transaction.id → you will use it in the next APIs.
+
+3. Upload POS Document
+Route
+    POST http://localhost:3000/transactions/:transactionId/documents
+
+Example:
+    POST http://localhost:3000/transactions/tx_xxx/documents
+
+Headers
+    Content-Type: application/json
+
+Body
+    {
+        "type": "POS",
+        "reference": "POS-REF-001"
+    }
+
+Response (200)
+    Transaction updated with:
+
+    "hasPOS": true
+
+
+
+
+4. Try Funding (Should FAIL)
+Route
+    POST http://localhost:3000/transactions/tx_xxx/request-funding
+
+Expected Error (422)
+    {
+        "error": "Cannot request funding: INVOICE document is missing"
+    }
+
+This failure is correct and expected because we didn't upload Invoice yet.
+
+
+
+5. Upload Invoice Document
+Route
+    POST http://localhost:3000/transactions/tx_xxx/documents
+
+Body
+    {
+        "type": "INVOICE",
+        "reference": "INV-REF-001"
+    }
+
+Response (200)
+    Now eligibility becomes:
+
+    "isEligible": true
+
+
+
+6. Request Funding (SUCCESS)
+Route
+    POST http://localhost:3000/transactions/tx_xxx/request-funding
+
+Response (200)
+    {
+        "message": "Funding approved and ledger entry recorded",
+        "transactionId": "tx_xxx",
+        "funding": {
+            "grossAmountCents": 100000,
+            "discountCents": 2000,
+            "netPaidCents": 98000,
+            "discountRate": 0.02,
+            "status": "APPROVED"
+        },
+        "ledgerEntry": {
+            "grossAmountCents": 100000,
+            "discountCents": 2000,
+            "netPaidCents": 98000
+        }
+    }
